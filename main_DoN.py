@@ -400,7 +400,7 @@ err_om_worst = np.linalg.norm(ang_vel_components - ang_vel_components_est, axis=
 
 # Get lightcurve associated to median solution
 # Get index of the lightcurve whose geodesic distance is closest to the median of the average_geodesic_distance array
-median_index = int(np.argmin(np.abs(average_geodesic_distance - np.median(average_geodesic_distance))))
+median_index = int(np.argmin(np.abs(loss_value - np.median(loss_value))))
 print(f"Median LightCurve Index: {median_index}, Geodesic Distance: {average_geodesic_distance[median_index]:.4f} deg, Mag_om: {average_err_mag_om[median_index]:.4f} deg/s, Dir_om: {average_err_dir_om[median_index]:.4f} deg")
 et_median = (JD_start_lc[median_index] - 2451545) * 86400  # Convert JD to ET
 utc_median = et2utc(et_median, 'ISOC', 0)

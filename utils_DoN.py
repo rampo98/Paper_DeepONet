@@ -2,7 +2,7 @@ from torch.utils.data import Dataset
 import numpy as np
 import matplotlib.pyplot as plt
 import torch
-from torch.nn.utils.rnn import pad_sequence
+from scipy.interpolate import make_interp_spline
 
 class CustomDataset(Dataset):
     def __init__(self, input_branch, input_trunk, desired_output):
@@ -97,7 +97,36 @@ def mrp2deriv(p, om):
     return  ((1/4) * Bmat @ om.unsqueeze(-1)).squeeze(-1)  # [B, T, 3, 1]
 
 
+def spline_interpolate_angular_velocity(t_omega, omega, t_new, k=3):
+    """
+    Interpolate angular velocity vectors using B-spline interpolation.
 
+    Parameters:
+    - t_omega: original time vector (shape: [N])
+    - omega: angular velocity values (shape: [N, 3] or [N])
+    - t_new: new time vector to interpolate onto (shape: [M])
+    - k: spline degree (default 3 for cubic)
+
+    Returns:
+    - omega_interp: interpolated angular velocity (shape: [M, 3])
+    """
+    t_omega = np.asarray(t_omega)
+    omega = np.asarray(omega)
+
+    # Compute overlap bounds among time arrays
+    t_min = max(t_omega[0], t_new[0])
+    t_max = min(t_omega[-1], t_new[-1])
+
+    # Apply mask using NumPy
+    time_lightcurves = t_new[(t_new >= t_min) & (t_new <= t_max)]
+
+    omega_interp = np.empty((len(time_lightcurves), omega.shape[1]))
+
+    for i in range(omega.shape[1]):
+        spline = make_interp_spline(t_omega, omega[:, i], k=k)
+        omega_interp[:, i] = spline(time_lightcurves)
+
+    return omega_interp
 
 
 
@@ -302,39 +331,7 @@ def plot_results(time, true_values, predicted_values, flag):
         plt.ylim([-1, 1])
         plt.tight_layout()
         plt.show()
-    
-        # plt.figure(figsize=(8, 5))
-        # plt.scatter(time, true_values[:, 0], facecolors='none', edgecolors='k', marker='o', label=f'True $p_1$')
-        # plt.plot(time, predicted_values[:, 0], label='Estimated $\hat{p}_1$', linestyle='-')
-        # plt.xlabel('Time (s)')
-        # plt.ylabel('$p_1$')
-        # plt.legend()
-        # plt.grid()
-        # plt.ylim([-1, 1])
-        # plt.tight_layout()
-        # plt.show()
 
-        # plt.figure(figsize=(8, 5))
-        # plt.scatter(time, true_values[:, 1], facecolors='none', edgecolors='k', marker='o', label='True $p_2$')
-        # plt.plot(time, predicted_values[:, 1], label='Estimated $\hat{p}_2$', linestyle='-')
-        # plt.xlabel('Time (s)')
-        # plt.ylabel('$p_2$')
-        # plt.legend()
-        # plt.grid()
-        # plt.ylim([-1, 1])
-        # plt.tight_layout()
-        # plt.show()
-
-        # plt.figure(figsize=(8, 5))
-        # plt.scatter(time, true_values[:, 2], facecolors='none', edgecolors='k', marker='o', label='True $p_3$')
-        # plt.plot(time, predicted_values[:, 2], label='Estimated $\hat{p}_3$', linestyle='-')
-        # plt.xlabel('Time (s)')
-        # plt.ylabel('$p_3$')
-        # plt.legend()
-        # plt.grid()
-        # plt.ylim([-1, 1])
-        # plt.tight_layout()
-        # plt.show()
 
     elif flag == 'omega':
 
@@ -353,37 +350,107 @@ def plot_results(time, true_values, predicted_values, flag):
         plt.tight_layout()
         plt.show()
 
-        # plt.figure(figsize=(8, 5))
-        # plt.scatter(time, true_values[:, 0], facecolors='none', edgecolors='k', marker='o', label='True $\omega_1$')
-        # plt.plot(time, predicted_values[:, 0], label='Estimated $\hat{\omega}_1$', linestyle='-')
-        # plt.xlabel('Time (s)')
-        # plt.ylabel('$\omega_1$ (deg/s)')
-        # plt.legend()
-        # plt.grid()
-        # plt.ylim([-1, 1])
-        # plt.tight_layout()
-        # plt.show()
 
-        # plt.figure(figsize=(8, 5))
-        # plt.scatter(time, true_values[:, 1], facecolors='none', edgecolors='k', marker='o', label='True $\omega_2$')
-        # plt.plot(time, predicted_values[:, 1], label='Estimated $\hat{\omega}_2$', linestyle='-')
-        # plt.xlabel('Time (s)')
-        # plt.ylabel('$\omega_2$ (deg/s)')
-        # plt.legend()
-        # plt.grid()
-        # plt.ylim([-1, 1])
-        # plt.tight_layout()
-        # plt.show()
+def plot_results_extrapolation(time, true_values, predicted_values, length, flag):
 
-        # plt.figure(figsize=(8, 5))
-        # plt.scatter(time, true_values[:, 2], facecolors='none', edgecolors='k', marker='o', label='True $\omega_3$')
-        # plt.plot(time, predicted_values[:, 2], label='Estimated $\hat{\omega}_3$', linestyle='-')
-        # plt.xlabel('Time (s)')
-        # plt.ylabel('$\omega_3$ (deg/s)')
-        # plt.legend()
-        # plt.grid()
-        # plt.ylim([-1, 1])
-        # plt.tight_layout()
-        # plt.show()
+    plt.rcParams.update({'font.size': 16})
 
+    if flag == 'mrp':
+
+        plt.figure(figsize=(10, 7))
+        # plt.subplot(3,1,2)
+        plt.plot(time[:length], true_values[:length, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$p_1$')
+        plt.plot(time[:length], predicted_values[:length, 0], label='$\hat{p}_1$', linestyle='-')
+        plt.plot(time[:length], true_values[:length, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--', label='$p_2$')
+        plt.plot(time[:length], predicted_values[:length, 1], label='$\hat{p}_2$', linestyle='-')
+        plt.plot(time[:length], true_values[:length, 2], color='C2', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C2', linestyle='--', label='$p_3$')
+        plt.plot(time[:length], predicted_values[:length, 2], label='$\hat{p}_3$', linestyle='-')
+
+        plt.plot(time[length:], true_values[length:, 0], color='C0', marker='o', markersize=5, markerfacecolor='none',  markeredgecolor='C0', linestyle='--')
+        plt.plot(time[length:], predicted_values[length:, 0], color='C0', linestyle='-')
+        plt.plot(time[length:], true_values[length:, 1], color='C1', marker='o', markersize=5, markerfacecolor='none',  markeredgecolor='C1', linestyle='--')
+        plt.plot(time[length:], predicted_values[length:, 1], color='C1', linestyle='-')
+        plt.plot(time[length:], true_values[length:, 2], color='C2', marker='o', markersize=5, markerfacecolor='none',  markeredgecolor='C2', linestyle='--')
+        plt.plot(time[length:], predicted_values[length:, 2], color='C2', linestyle='-')
+
+        plt.axvline(x=time[length], color='r', linestyle='-', linewidth=1.5, label='Start Extrapolation')
+
+        plt.xlabel('Time (s)')
+        plt.ylabel('$p$ (deg)')
+        plt.legend(loc='best', ncol=4) # Best location on 3 columns
+        plt.grid()
+        plt.ylim([-1, 1])
+        plt.tight_layout()
+        plt.show()
+
+
+    elif flag == 'omega':
+
+        plt.figure(figsize=(10, 7))
+        # plt.subplot(3,1,3)
+        plt.plot(time[:length], true_values[:length, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$\omega_1$')
+        plt.plot(time[:length], predicted_values[:length, 0], label='$\hat{\omega}_1$', linestyle='-')
+        plt.plot(time[:length], true_values[:length, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--', label='$\omega_2$')
+        plt.plot(time[:length], predicted_values[:length, 1], label='$\hat{\omega}_2$', linestyle='-')
+        plt.plot(time[:length], true_values[:length, 2], color='C2', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C2', linestyle='--', label='$\omega_3$')
+        plt.plot(time[:length], predicted_values[:length, 2], label='$\hat{\omega}_3$', linestyle='-')
+
+        plt.plot(time[length:], true_values[length:, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--')
+        plt.plot(time[length:], predicted_values[length:, 0], color='C0', linestyle='-')
+        plt.plot(time[length:], true_values[length:, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--')
+        plt.plot(time[length:], predicted_values[length:, 1], color='C1', linestyle='-')
+        plt.plot(time[length:], true_values[length:, 2], color='C2', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C2', linestyle='--')
+        plt.plot(time[length:], predicted_values[length:, 2], color='C2', linestyle='-')
+
+        plt.axvline(x=time[length], color='r', linestyle='-', linewidth=1.5, label='Start Extrapolation')
+
+        plt.xlabel('Time (s)')
+        plt.ylabel('$\omega$ (deg/s)')
+        plt.legend(loc='best', ncol=4) # Place location in best spot
+        plt.grid()
+        plt.ylim([-1, 1])
+        plt.tight_layout()
+        plt.show()
+
+
+def plot_results_interp(time, true_values, predicted_values, length, flag):
+
+    plt.rcParams.update({'font.size': 16})
+
+    if flag == 'mrp':
+
+        plt.figure(figsize=(10, 7))
+        plt.plot(time[:length], true_values[:length, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$p_1$')
+        plt.plot(time[:length], predicted_values[:length, 0], label='$\hat{p}_1$', linestyle='-')
+        plt.plot(time[:length], true_values[:length, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--', label='$p_2$')
+        plt.plot(time[:length], predicted_values[:length, 1], label='$\hat{p}_2$', linestyle='-')
+        plt.plot(time[:length], true_values[:length, 2], color='C2', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C2', linestyle='--', label='$p_3$')
+        plt.plot(time[:length], predicted_values[:length, 2], label='$\hat{p}_3$', linestyle='-')
+
+        plt.xlabel('Time (s)')
+        plt.ylabel('$p$ (deg)')
+        plt.legend(loc='best', ncol=3) # Best location on 3 columns
+        plt.grid()
+        plt.ylim([-1, 1])
+        plt.tight_layout()
+        plt.show()
+
+
+    elif flag == 'omega':
+
+        plt.figure(figsize=(10, 7))
+        plt.plot(time[:length], true_values[:length, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$\omega_1$')
+        plt.plot(time[:length], predicted_values[:length, 0], label='$\hat{\omega}_1$', linestyle='-')
+        plt.plot(time[:length], true_values[:length, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--', label='$\omega_2$')
+        plt.plot(time[:length], predicted_values[:length, 1], label='$\hat{\omega}_2$', linestyle='-')
+        plt.plot(time[:length], true_values[:length, 2], color='C2', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C2', linestyle='--', label='$\omega_3$')
+        plt.plot(time[:length], predicted_values[:length, 2], label='$\hat{\omega}_3$', linestyle='-')
+
+        plt.xlabel('Time (s)')
+        plt.ylabel('$\omega$ (deg/s)')
+        plt.legend(loc='best', ncol=3) # Place location in best spot
+        plt.grid()
+        plt.ylim([-1, 1])
+        plt.tight_layout()
+        plt.show()
         

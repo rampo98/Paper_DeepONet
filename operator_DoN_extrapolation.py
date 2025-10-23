@@ -19,7 +19,7 @@ torch.manual_seed(0)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # Set font
-plt.rcParams.update({'font.size': 16})
+plt.rcParams.update({'font.size': 28})
 
 # Load kernel spice
 desktop_path = os.path.dirname(os.getcwd())
@@ -470,7 +470,7 @@ utc_median = et2utc(et_median, 'ISOC', 0)
 # Subplot light curve
 # plt.figure(figsize=(12, 7))
 # plt.subplot(3,1,1)
-plt.figure(figsize=(10, 7))
+plt.figure(figsize=(12, 9))
 plt.plot(time_vect_trunk[median_index][:int(lengths_tot[median_index])]*std_t+mean_t, mag_test[median_index][:int(lengths_tot[median_index])]*std_mag+mean_mag, 'k') # label='True Light Curve')
 plt.plot(time_vect_trunk[median_index][int(lengths_tot[median_index]):]*std_t+mean_t, np.array(mag_test_plot[median_index][int(lengths_tot[median_index]):])*std_mag+mean_mag, 'k')
 plt.axvline(x=time_vect_trunk[median_index][int(lengths_tot[median_index])]*std_t+mean_t, color='r', linestyle='-', linewidth=1.5, label='Start Extrapolation')
@@ -510,8 +510,10 @@ plot_results_extrapolation(time_axis_median, ang_vel_components, ang_vel_compone
 
 err_om_median = np.linalg.norm(ang_vel_components - ang_vel_components_est, axis=1)
 
+plt.rcParams.update({'font.size': 26})
+
 # PLOT ERRORS attitude and angular velocity for all cases
-plt.figure(figsize=(8, 5))
+plt.figure(figsize=(12, 9))
 plt.semilogy(time_axis_best[:int(lengths_tot[best_index])], err_att_best[:int(lengths_tot[best_index])], label='Best Case', marker='o', markersize=5, linestyle='-')
 plt.semilogy(time_axis_median[:int(lengths_tot[median_index])], err_att_median[:int(lengths_tot[median_index])], label='Median Case', marker='s', markersize=5, linestyle='--')
 plt.semilogy(time_axis_worst[:int(lengths_tot[worst_index])], err_att_worst[:int(lengths_tot[worst_index])], label='Worst Case', marker='^', markersize=5, linestyle='-.')
@@ -523,14 +525,14 @@ plt.semilogy(time_axis_worst[int(lengths_tot[worst_index]):], err_att_worst[int(
 plt.plot([], [], color='k', linestyle='-', label='Extrapolated Values')
 
 plt.xlabel('Time (s)')
-plt.ylabel('Error $p$ (deg)')
+plt.ylabel('Error $p$')
 # plt.title('Attitude Estimation Error')
 plt.legend()
 plt.grid(True, which="both", ls="--", linewidth=0.5)  # grid for log scale
 plt.tight_layout()
 plt.show()
 
-plt.figure(figsize=(8, 5))
+plt.figure(figsize=(12, 9))
 # plt.subplot(3,3,1)
 plt.semilogy(time_axis_best[:int(lengths_tot[best_index])], err_om_best[:int(lengths_tot[best_index])], label='Best Case', marker='o', markersize=5, linestyle='-')
 plt.semilogy(time_axis_median[:int(lengths_tot[median_index])], err_om_median[:int(lengths_tot[median_index])], label='Median Case', marker='s', markersize=5, linestyle='--')
@@ -555,13 +557,11 @@ loss_value_interp = np.array(loss_value_interp)
 mask_bins = ~np.isnan(loss_value_interp) # only consider light curves with some extrapolation
 loss_value_interp_masked = loss_value_interp[mask_bins]
 
-plt.figure(figsize=(8, 5))
+plt.figure(figsize=(12, 9))
 plt.bar((n_points-lengths_tot[mask_bins])*(duration/n_points), loss_value_interp_masked, width=duration/n_points*0.8, color = 'grey')
 plt.xlabel('Extrapolated Time (s)')
 plt.ylabel('Loss Value')
 # Fix font labels
-plt.xticks(fontsize=16)
-plt.yticks(fontsize=16)
 # plt.title('Loss Value vs Extrapolated Time')
 # plt.legend()
 plt.grid()

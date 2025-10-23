@@ -19,7 +19,7 @@ torch.manual_seed(0)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # Set font
-plt.rcParams.update({'font.size': 16})
+plt.rcParams.update({'font.size': 28})
 
 # Load kernel spice
 desktop_path = os.path.dirname(os.getcwd())
@@ -339,7 +339,7 @@ et_best = (JD_start_lc[best_index] - 2451545) * 86400  # Convert JD to ET
 utc_best = et2utc(et_best, 'ISOC', 0) 
 
 # Plot light curve
-plt.figure(figsize=(10, 7)) 
+plt.figure(figsize=(12, 9)) 
 plt.plot(time_vect[best_index][:int(lengths_tot[best_index])]*std_t+mean_t, mag_test[best_index][:int(lengths_tot[best_index])]*std_mag+mean_mag, 'k') # label='True Light Curve')
 plt.xlabel(f'Time (s) + {utc_best} UTC')
 plt.ylabel('Magnitude')
@@ -372,7 +372,7 @@ et_worst = (JD_start_lc[worst_index] - 2451545) * 86400  # Convert JD to ET
 utc_worst = et2utc(et_worst, 'ISOC', 0)
 
 # Plot light curve
-plt.figure(figsize=(10, 7))
+plt.figure(figsize=(12, 9))
 plt.plot(time_vect[worst_index][:int(lengths_tot[worst_index])]*std_t+mean_t, mag_test[worst_index][:int(lengths_tot[worst_index])]*std_mag+mean_mag, 'k') # label='True Light Curve')
 plt.xlabel(f'Time (s) + {utc_worst} UTC')
 plt.ylabel('Magnitude')
@@ -406,7 +406,7 @@ et_median = (JD_start_lc[median_index] - 2451545) * 86400  # Convert JD to ET
 utc_median = et2utc(et_median, 'ISOC', 0)
 
 # Plot light curve
-plt.figure(figsize=(10, 7))
+plt.figure(figsize=(12, 9))
 plt.plot(time_vect[median_index][:int(lengths_tot[median_index])]*std_t+mean_t, mag_test[median_index][:int(lengths_tot[median_index])]*std_mag+mean_mag, 'k') # label='True Light Curve')
 plt.xlabel(f'Time (s) + {utc_median} UTC')
 plt.ylabel('Magnitude')
@@ -433,19 +433,19 @@ plot_results(time_axis_median, ang_vel_components, ang_vel_components_est, 'omeg
 err_om_median = np.linalg.norm(ang_vel_components - ang_vel_components_est, axis=1)
 
 # PLOT ERRORS attitude and angular velocity for all cases
-plt.figure(figsize=(8, 5))
+plt.figure(figsize=(12, 9))
 plt.semilogy(time_axis_best, err_att_best, label='Best Case', marker='o', markersize=5, linestyle='-')
 plt.semilogy(time_axis_median, err_att_median, label='Median Case', marker='s', markersize=5, linestyle='--')
 plt.semilogy(time_axis_worst, err_att_worst, label='Worst Case', marker='^', markersize=5, linestyle='-.')
 plt.xlabel('Time (s)')
-plt.ylabel('Error $p$ (deg)')
+plt.ylabel('Error $p$')
 # plt.title('Attitude Estimation Error')
 plt.legend()
 plt.grid(True, which="both", ls="--", linewidth=0.5)  # grid for log scale
 plt.tight_layout()
 plt.show()
 
-plt.figure(figsize=(8, 5))
+plt.figure(figsize=(12, 9))
 plt.semilogy(time_axis_best, err_om_best, label='Best Case', marker='o', markersize=5, linestyle='-')
 plt.semilogy(time_axis_median, err_om_median, label='Median Case', marker='s', markersize=5, linestyle='--')
 plt.semilogy(time_axis_worst, err_om_worst, label='Worst Case', marker='^', markersize=5, linestyle='-.')

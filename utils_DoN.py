@@ -313,11 +313,11 @@ def apply_mask_to_multicomponent(data, mask):
 
 def plot_results(time, true_values, predicted_values, flag):
 
-    plt.rcParams.update({'font.size': 16})
+    plt.rcParams.update({'font.size': 28})
 
     if flag == 'mrp':
 
-        plt.figure(figsize=(10, 7))
+        plt.figure(figsize=(12, 9))
         plt.plot(time, true_values[:, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$p_1$')
         plt.plot(time, predicted_values[:, 0], label='$\hat{p}_1$', linestyle='-')
         plt.plot(time, true_values[:, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--', label='$p_2$')
@@ -325,7 +325,7 @@ def plot_results(time, true_values, predicted_values, flag):
         plt.plot(time, true_values[:, 2], color='C2', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C2', linestyle='--', label='$p_3$')
         plt.plot(time, predicted_values[:, 2], label='$\hat{p}_3$', linestyle='-')
         plt.xlabel('Time (s)')
-        plt.ylabel('$p$ (deg)')
+        plt.ylabel('$p$')
         plt.legend(loc='best', ncol=3) # Best location on 3 columns
         plt.grid()
         plt.ylim([-1, 1])
@@ -335,7 +335,7 @@ def plot_results(time, true_values, predicted_values, flag):
 
     elif flag == 'omega':
 
-        plt.figure(figsize=(10, 7))
+        plt.figure(figsize=(12, 9))
         plt.plot(time, true_values[:, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$\omega_1$')
         plt.plot(time, predicted_values[:, 0], label='$\hat{\omega}_1$', linestyle='-')
         plt.plot(time, true_values[:, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--', label='$\omega_2$')
@@ -353,11 +353,11 @@ def plot_results(time, true_values, predicted_values, flag):
 
 def plot_results_extrapolation(time, true_values, predicted_values, length, flag):
 
-    plt.rcParams.update({'font.size': 16})
+    plt.rcParams.update({'font.size': 28})
 
     if flag == 'mrp':
 
-        plt.figure(figsize=(10, 7))
+        plt.figure(figsize=(12, 9))
         # plt.subplot(3,1,2)
         plt.plot(time[:length], true_values[:length, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$p_1$')
         plt.plot(time[:length], predicted_values[:length, 0], label='$\hat{p}_1$', linestyle='-')
@@ -375,18 +375,57 @@ def plot_results_extrapolation(time, true_values, predicted_values, length, flag
 
         plt.axvline(x=time[length], color='r', linestyle='-', linewidth=1.5, label='Start Extrapolation')
 
+        # Now create legend with ncol=3 → this will put 6 items in 2 rows, then the 7th on row 3
+        # Get all handles and labels
+        handles, labels = plt.gca().get_legend_handles_labels()
+
+        # First legend: first 6 items, 3 columns
+        legend1 = plt.legend(
+            handles[:6],
+            labels[:6],
+            loc='upper left',
+            ncol=3,
+            fontsize=26,
+            frameon=True,
+            fancybox=False,
+            shadow=False,
+            columnspacing=1.2,
+            handletextpad=0.4,
+            handlelength=1.5,
+            bbox_to_anchor=(0, 1),  # Anchor at top-left of axes
+            bbox_transform=plt.gca().transAxes
+        )
+
+        # Second legend: last item only, centered below first legend
+        plt.legend(
+            [handles[6]],
+            [labels[6]],
+            loc='upper left',
+            fontsize=26,
+            frameon=True,
+            fancybox=False,
+            shadow=False,
+            # handlelength=1.5,
+            bbox_to_anchor=(0, 0.82),  # Just below the first legend
+            bbox_transform=plt.gca().transAxes
+        )
+
+        # Add the second legend back to the plot (it was removed by the second call)
+        plt.gca().add_artist(legend1)
+
         plt.xlabel('Time (s)')
-        plt.ylabel('$p$ (deg)')
-        plt.legend(loc='best', ncol=4) # Best location on 3 columns
+        plt.ylabel('$p$')
+        # plt.legend(loc='best', ncol=4) # Best location on 3 columns
         plt.grid()
         plt.ylim([-1, 1])
         plt.tight_layout()
+        # plt.savefig('mrp_median.eps', dpi=300, bbox_inches='tight')
         plt.show()
 
 
     elif flag == 'omega':
 
-        plt.figure(figsize=(10, 7))
+        plt.figure(figsize=(12, 9))
         # plt.subplot(3,1,3)
         plt.plot(time[:length], true_values[:length, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$\omega_1$')
         plt.plot(time[:length], predicted_values[:length, 0], label='$\hat{\omega}_1$', linestyle='-')
@@ -404,12 +443,49 @@ def plot_results_extrapolation(time, true_values, predicted_values, length, flag
 
         plt.axvline(x=time[length], color='r', linestyle='-', linewidth=1.5, label='Start Extrapolation')
 
+        handles, labels = plt.gca().get_legend_handles_labels()
+
+        # First legend: first 6 items, 3 columns
+        legend1 = plt.legend(
+            handles[:6],
+            labels[:6],
+            loc='upper left',
+            ncol=3,
+            fontsize=26,
+            frameon=True,
+            fancybox=False,
+            shadow=False,
+            columnspacing=1.2,
+            handletextpad=0.4,
+            handlelength=1.5,
+            bbox_to_anchor=(0, 1),  # Anchor at top-left of axes
+            bbox_transform=plt.gca().transAxes
+        )
+
+        # Second legend: last item only, centered below first legend
+        plt.legend(
+            [handles[6]],
+            [labels[6]],
+            loc='upper left',
+            fontsize=26,
+            frameon=True,
+            fancybox=False,
+            shadow=False,
+            # handlelength=1.5,
+            bbox_to_anchor=(0, 0.82),  # Just below the first legend
+            bbox_transform=plt.gca().transAxes
+        )
+
+        # Add the second legend back to the plot (it was removed by the second call)
+        plt.gca().add_artist(legend1)
+
         plt.xlabel('Time (s)')
         plt.ylabel('$\omega$ (deg/s)')
-        plt.legend(loc='best', ncol=4) # Place location in best spot
+        # plt.legend(loc='best', ncol=4) # Place location in best spot
         plt.grid()
         plt.ylim([-1, 1])
         plt.tight_layout()
+        # plt.savefig('omega_median.eps', dpi=300, bbox_inches='tight')
         plt.show()
 
 

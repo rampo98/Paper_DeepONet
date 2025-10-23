@@ -178,11 +178,11 @@ def apply_mask_to_multicomponent(data, mask):
 
 def plot_results(time, true_values, predicted_values, flag):
 
-    plt.rcParams.update({'font.size': 16})
+    plt.rcParams.update({'font.size': 28})
 
     if flag == 'mrp':
 
-        plt.figure(figsize=(10, 7))
+        plt.figure(figsize=(12, 9))
         plt.plot(time, true_values[:, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$p_1$')
         plt.plot(time, predicted_values[:, 0], label='$\hat{p}_1$', linestyle='-')
         plt.plot(time, true_values[:, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--', label='$p_2$')
@@ -190,7 +190,7 @@ def plot_results(time, true_values, predicted_values, flag):
         plt.plot(time, true_values[:, 2], color='C2', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C2', linestyle='--', label='$p_3$')
         plt.plot(time, predicted_values[:, 2], label='$\hat{p}_3$', linestyle='-')
         plt.xlabel('Time (s)')
-        plt.ylabel('$p$ (deg)')
+        plt.ylabel('$p$')
         plt.legend(loc='best', ncol=3) # Best location on 3 columns
         plt.grid()
         plt.ylim([-1, 1])
@@ -232,7 +232,7 @@ def plot_results(time, true_values, predicted_values, flag):
 
     elif flag == 'omega':
 
-        plt.figure(figsize=(10, 7))
+        plt.figure(figsize=(12, 9))
         plt.plot(time, true_values[:, 0], color='C0', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C0', linestyle='--', label='$\omega_1$')
         plt.plot(time, predicted_values[:, 0], label='$\hat{\omega}_1$', linestyle='-')
         plt.plot(time, true_values[:, 1], color='C1', marker='o', markersize=5, markerfacecolor='none', markeredgecolor='C1', linestyle='--', label='$\omega_2$')
